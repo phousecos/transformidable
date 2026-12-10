@@ -72,19 +72,6 @@
       "binding": "MEDIA_BUCKET",
       "bucket_name": "transformidable-media",
     },
-    {
-      // The jlynne.io bucket, read by the one-time import only.
-      "binding": "JLYNNE_R2",
-      "bucket_name": "jlynne-cms",
-    },
-  ],
-  "d1_databases": [
-    {
-      // The jlynne.io database, read by the one-time import only.
-      "binding": "JLYNNE_D1",
-      "database_name": "jlynne-cms",
-      "database_id": "d14351b1-38d3-4a9d-977e-c3cd86e08827",
-    },
   ],
   "hyperdrive": [
     {
