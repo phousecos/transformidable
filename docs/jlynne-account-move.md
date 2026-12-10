@@ -198,7 +198,7 @@ Transformidable content. To copy them anyway, use
 
 KADE's old key belonged to jlynne.io and doesn't carry over.
 
-- [ ] transformidable.net/admin → Advisory → **API Clients** → Create
+- [x] transformidable.net/admin → Advisory → **API Clients** → Create
       `KADE Analytics` → tick **Enable API Key** → Save → copy the key into
       KADE.
 - [ ] Update KADE's settings:
