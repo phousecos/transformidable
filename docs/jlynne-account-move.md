@@ -261,10 +261,10 @@ as a fallback.
   The SMTP account has to be allowed to send as that address, and
   betransformidable.com needs SPF, DKIM and DMARC records for that provider.
   Until then, digests, contact and Academy notifications aren't sent.
-- **Leftovers:** once the build without the import has deployed, the
-  `jlynne-cms` D1 database and R2 bucket are no longer bound and can be deleted
-  (empty the bucket first; R2 won't delete a bucket with objects in it). The
-  phousecos/jlynne-cms repo can be archived. Keep `transformidable-media` and
+- **Leftovers:** the `jlynne-cms` D1 database and R2 bucket were deleted on
+  10 Dec 2026, after the build without the import deployed; their contents live
+  on in Supabase and in `transformidable-media` under `asset-files/`. Still to
+  do: archive the phousecos/jlynne-cms repo. Keep `transformidable-media` and
   the `supabase` Hyperdrive in this account: the live Worker uses them. The old
   Transformidable account's Hyperdrive is already gone; its own
   `transformidable-media` bucket, if that account still exists, is the old copy.
