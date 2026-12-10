@@ -35,7 +35,7 @@ export default function ContactPage() {
 
       if (res.ok) {
         setStatus("success");
-        setFeedback(data.message || "Thanks for reaching out!");
+        setFeedback(data.message || "Thank you for your submission. We strive to respond to all inquiries within 1 business day.");
         setName("");
         setEmail("");
         setSubject("");

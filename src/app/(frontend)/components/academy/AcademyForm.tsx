@@ -61,7 +61,7 @@ export function AcademyForm({ kind, courses, course = "", reason = "" }) {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setStatus("success");
-        setFeedback(data.message || "Thank you. We’ll be in touch.");
+        setFeedback(data.message || "Thank you for your submission. We strive to respond to all inquiries within 1 business day.");
       } else {
         setStatus("error");
         setFeedback(data.error || "Something went wrong. Please try again.");

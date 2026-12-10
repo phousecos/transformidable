@@ -8,7 +8,7 @@ const MAX_EMAIL_LEN = 254 // RFC 5321
 const MAX_NAME_LEN = 100
 const MAX_SUBJECT_LEN = 150
 const MAX_MESSAGE_LEN = 5000
-const SUCCESS_MESSAGE = "Thanks for reaching out — we'll be in touch soon."
+const SUCCESS_MESSAGE = 'Thank you for your submission. We strive to respond to all inquiries within 1 business day.'
 
 // Per-IP soft rate limiter. In serverless this only protects within a warm
 // lambda — Vercel may spin up new instances that each get their own counter —

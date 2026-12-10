@@ -125,6 +125,12 @@
 .tr .av-cal-ready { padding: clamp(22px, 4vw, 34px); }
 .tr .av-cal-ready h2 { font-family: var(--serif); font-size: 1.3rem; color: var(--ink); margin: 0 0 6px; }
 .tr .av-cal-ready p { font-family: var(--serif); color: var(--ink-body); margin: 0 0 18px; line-height: 1.55; }
+.tr .av-cal-ready p.av-cal-thanks, .tr .av-done p.av-cal-thanks { color: var(--ink); font-weight: 600; margin-bottom: 10px; }
+.tr .av-done { max-width: 720px; }
+.tr .av-done > p { margin-bottom: 18px; }
+.tr .av-done:focus { outline: none; }
+.tr .av-done-edit { margin: 18px 0 0; }
+.tr .av-link-btn { background: none; border: 0; padding: 0; font: inherit; font-family: var(--serif); color: var(--wine); text-decoration: underline; cursor: pointer; }
 .tr .av-book-btn { display: inline-block; text-decoration: none; }
 .tr .av-cal-wait { padding: 28px; font-family: var(--serif); color: var(--ink-mute); }
 .tr .av-fallback { margin: 28px 0 0; font-family: var(--serif); font-size: 1rem; color: var(--ink-body); }
