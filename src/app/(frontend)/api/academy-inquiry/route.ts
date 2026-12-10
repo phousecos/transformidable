@@ -43,6 +43,8 @@ function count(value: unknown): number | undefined | false {
   return Number.isInteger(n) && n >= 0 && n <= MAX_COUNT ? n : false
 }
 
+const SUCCESS_MESSAGE = 'Thank you for your submission. We strive to respond to all inquiries within 1 business day.'
+
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
 export async function POST(req: NextRequest) {
@@ -59,7 +61,7 @@ export async function POST(req: NextRequest) {
 
   // Spam (see checkSpam): bots get a normal-looking reply and nothing is saved.
   const spam = checkSpam((key) => f[key])
-  if (spam === 'bot') return NextResponse.json({ message: 'Thank you. We’ll be in touch.' })
+  if (spam === 'bot') return NextResponse.json({ message: SUCCESS_MESSAGE })
   if (spam === 'too-fast') return bad(TOO_FAST_MESSAGE)
 
   const type = f.type === 'dedicated' || f.type === 'interest' ? f.type : null
@@ -165,13 +167,7 @@ export async function POST(req: NextRequest) {
       console.error('[academy-inquiry] Notification email failed:', emailError instanceof Error ? emailError.message : 'Unknown error')
     }
 
-    return NextResponse.json({
-      message: dedicated
-        ? 'Thank you. We have your request and will be in touch with dates.'
-        : reason === 'topic'
-          ? 'Thank you. We read every one of these, and it shapes what we build next.'
-          : 'Thank you. We’ll tell you as soon as dates open.',
-    })
+    return NextResponse.json({ message: SUCCESS_MESSAGE })
   } catch (error: unknown) {
     console.error('[academy-inquiry] Error:', error instanceof Error ? error.message : 'Unknown error')
     return bad('Something went wrong. Please try again.', 500)

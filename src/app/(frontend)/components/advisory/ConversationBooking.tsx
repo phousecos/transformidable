@@ -16,6 +16,8 @@ const PROBLEM_MAX = 2000;
 const SHORT_MAX = 100;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const THANKS = "Thank you for your submission. We strive to respond to all inquiries within 1 business day.";
+
 const AREAS = ["M&A", "Troubled program", "IT controls", "AI", "Something else"];
 
 export function ConversationBooking() {
@@ -23,9 +25,11 @@ export function ConversationBooking() {
   const [inbound, setInbound] = useState({});
   // True once the intake has been sent (or tried): the booking button shows.
   const [ready, setReady] = useState(false);
+  // Whether the last send reached us: shows the thank-you or a fallback.
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  // The intake last emailed, so "Update details" only re-sends after a change.
+  // The intake last emailed, so resubmitting only re-sends after a change.
   const lastSent = useRef("");
   const { trap, spamFields } = useSpamTrap();
 
@@ -51,10 +55,12 @@ export function ConversationBooking() {
     }
     setError("");
 
-    // Email the full intake, then open the scheduler. Only a validation error
-    // stops here; if the email can't be sent, booking still goes ahead, and
-    // the booking notes carry the short copy.
+    // Email the full intake, then show the booking link. Only a validation
+    // error stops here; if the email can't be sent, booking still goes ahead
+    // and the panel says the details didn't reach us.
     const key = JSON.stringify(fields);
+    // Unchanged since the last successful send: nothing new to email.
+    if (key === lastSent.current) setSent(true);
     if (key !== lastSent.current) {
       setSending(true);
       try {
@@ -69,15 +75,45 @@ export function ConversationBooking() {
           return;
         }
         if (res.ok) lastSent.current = key;
+        setSent(res.ok);
       } catch {
         // Network trouble: let them book anyway.
+        setSent(false);
       } finally {
         setSending(false);
       }
     }
     setReady(true);
-    requestAnimationFrame(() => document.getElementById(`${idp}-book`)?.focus());
   };
+
+  // Once the details reach us the form is replaced by the thank-you, so move
+  // focus there; if they didn't, focus the booking link beside the form.
+  useEffect(() => {
+    if (!ready) return;
+    document.getElementById(sent ? `${idp}-done` : `${idp}-book`)?.focus();
+  }, [ready, sent]);
+
+  const edit = () => {
+    setReady(false);
+    setSent(false);
+    requestAnimationFrame(() => document.getElementById(`${idp}-name`)?.focus());
+  };
+
+  if (ready && sent) {
+    return (
+      <div className="av-card av-done" id={`${idp}-done`} role="status" aria-live="polite" tabIndex={-1}>
+        <h2>Thank you</h2>
+        <p className="av-cal-thanks">{THANKS}</p>
+        <p>Next, choose a time on our booking page. It opens in a new tab and asks for your name and email once more.</p>
+        <a id={`${idp}-book`} className="case-form-btn av-book-btn" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+          Choose a time<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        <p className="av-done-edit">
+          <button type="button" className="av-link-btn" onClick={edit}>Change your details</button>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="av-book">
@@ -120,19 +156,23 @@ export function ConversationBooking() {
           <div id={`${idp}-error`} role="alert" aria-live="assertive" className="case-form-msg">{error}</div>
 
           <button type="submit" className="case-form-btn" disabled={sending} aria-busy={sending}>
-            {sending ? "One moment…" : ready ? "Update details" : "Continue to choose a time"}
+            {sending ? "One moment…" : ready ? "Try again" : "Continue to choose a time"}
           </button>
         </form>
       </div>
 
       <div className="av-cal" id={`${idp}-cal`}>
         <p className="sr-only" role="status" aria-live="polite">
-          {ready ? "Thanks. Use the Choose a time link to pick a slot on our booking page." : ""}
+          {ready ? "We couldn't send your details. You can still choose a time on our booking page." : ""}
         </p>
         {ready ? (
           <div className="av-cal-ready">
             <h2>Choose a time</h2>
-            <p>Thanks, we have your details. Pick a time on our booking page; it opens in a new tab and asks for your name and email once more.</p>
+            <p className="av-cal-thanks">
+              We couldn&rsquo;t send your details just now. You can still choose a time, or email{" "}
+              <a href="mailto:hello@betransformidable.com">hello@betransformidable.com</a>.
+            </p>
+            <p>Pick a time on our booking page; it opens in a new tab and asks for your name and email once more.</p>
             <a id={`${idp}-book`} className="case-form-btn av-book-btn" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
               Choose a time<span className="sr-only"> (opens in a new tab)</span>
             </a>
