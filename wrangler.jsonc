@@ -1,15 +1,19 @@
-// Cloudflare Workers config for the OpenNext build of this app.
-// See docs/cloudflare-migration.md for the one-time dashboard setup this
-// relies on (Workers Paid plan, Hyperdrive, secrets).
+// The Transformidable site and CMS: the `transformidable` Worker in the
+// Transformidable Cloudflare account (renamed from `jlynne-cms` in Dec 2026).
+// Serves the admin and API at transformidable.net and the public site at
+// betransformidable.com. Workers Builds deploys it from main.
+//
+// Build:  npx opennextjs-cloudflare build
+// Deploy: npx opennextjs-cloudflare deploy -- --keep-vars
+// History and secrets: docs/jlynne-account-move.md
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "transformidable-cms",
+  "name": "transformidable",
+  "account_id": "eafd097bc9914edce898c4d47bd6d875",
   "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": [
-    // Node.js APIs (pg, Payload) and process.env populated from vars/secrets.
     "nodejs_compat",
-    // Lets server-side fetch() reach public URLs (syndication webhooks).
     "global_fetch_strictly_public",
   ],
   "assets": {
@@ -17,42 +21,68 @@
     "binding": "ASSETS",
   },
   "services": [
-    // Must match "name" above. OpenNext uses it to call back into itself.
     {
+      // Must match "name" above. OpenNext uses it to call back into itself.
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "transformidable-cms",
+      "service": "transformidable",
+    },
+    {
+      // The briefings platform (repo phousecos/webinar), read for the public
+      // feed behind the /briefings pages (src/lib/briefings.ts). A binding,
+      // because a Worker can't reliably fetch another Worker on the same zone
+      // by URL.
+      "binding": "BRIEFINGS",
+      "service": "briefings",
+    },
+    {
+      // The Academy class platform (same repo, `academy` Worker,
+      // live.betransformidable.com), read for course dates, seats and prices
+      // on the /academy pages (src/lib/academy.ts). Deploy that Worker first:
+      // a binding to a Worker that doesn't exist yet fails the deploy.
+      "binding": "ACADEMY",
+      "service": "academy",
     },
   ],
+  "routes": [
+    // The public website.
+    { "pattern": "betransformidable.com", "custom_domain": true },
+    { "pattern": "www.betransformidable.com", "custom_domain": true },
+    // Former public address: pages redirect permanently to
+    // betransformidable.com (next.config.mjs); /api still answers.
+    // (transformidablethinking.com is parked, not served here.)
+    { "pattern": "transformidable.media", "custom_domain": true },
+    { "pattern": "www.transformidable.media", "custom_domain": true },
+    // The admin (/admin) and API (/api), and the domain email is sent from.
+    // Every other path redirects to the betransformidable.com home page
+    // (next.config.mjs).
+    { "pattern": "transformidable.net", "custom_domain": true },
+    // jlynne.io is parked: not served here. Removing it from this list doesn't
+    // detach it from the Worker; that's done in the dashboard
+    // (docs/jlynne-account-move.md, "Parked domains").
+  ],
+  "vars": {
+    // Where /api/assets/current points people for downloads: the Advisory
+    // tools pages on the public site.
+    "PUBLIC_DOWNLOAD_BASE_URL": "https://betransformidable.com/advisory/tools",
+  },
   "r2_buckets": [
-    // Media uploads. Create once with
-    //   npx wrangler r2 bucket create transformidable-media
     {
+      // Transformidable media and documents. Asset files go under asset-files/.
       "binding": "MEDIA_BUCKET",
       "bucket_name": "transformidable-media",
     },
   ],
-  "triggers": {
-    // Daily case-follow digest, 13:00 UTC. Each schedule must have a route in
-    // worker.ts CRON_ROUTES.
-    "crons": ["0 13 * * *"],
-  },
-  "observability": {
-    "enabled": true,
-  },
-  // Hyperdrive (transformidable-db) connects to Supabase on the Worker's
-  // behalf. It is required, not just faster: a direct connection from the
-  // Worker to Supabase's pooler drops during the TLS handshake ("Connection
-  // terminated unexpectedly"). The id is not a secret.
   "hyperdrive": [
     {
+      // Hyperdrive `supabase`, pointing at the Supabase Session pooler.
       "binding": "HYPERDRIVE",
-      "id": "d8ca29622bc34307aa48d2ace1b56d40",
-      // Only for local emulation: `wrangler dev`, and the deploy step, which
-      // starts a local copy of the Worker to read its bindings and fails
-      // without this. Production always uses the Hyperdrive config above. A
-      // placeholder with no credentials; for real local work, point
-      // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE at a database.
+      "id": "ccad495920d74de8933471385e2ba4b6",
       "localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres",
     },
   ],
+  // The daily case-follow digest (worker.ts maps it to /api/cron/case-digest).
+  "triggers": { "crons": ["0 13 * * *"] },
+  "observability": {
+    "enabled": true,
+  },
 }
