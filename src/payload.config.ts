@@ -180,8 +180,6 @@ export default buildConfig({
   cors: [
     'https://betransformidable.com',
     'https://www.betransformidable.com',
-    'https://transformidablethinking.com',
-    'https://www.transformidablethinking.com',
     'https://jerribland.com',
     'https://lumynr.com',
     'https://agentpmo.com',
