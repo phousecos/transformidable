@@ -153,7 +153,7 @@ const csrfOrigins = Array.from(
   new Set(
     [
       serverURL,
-      // Every domain attached to the jlynne-cms Worker (wrangler.jlynne.jsonc).
+      // Every domain attached to the transformidable Worker (wrangler.jsonc).
       // These are all this app served from its own hosts, so allowing them is
       // what the CSRF list is for — it is unrelated to keeping third-party
       // origins out.

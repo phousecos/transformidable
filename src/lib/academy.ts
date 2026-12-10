@@ -8,7 +8,7 @@
 // A course is matched to its series by Courses → "Webinar series slug".
 //
 // On Cloudflare the feed is read through the ACADEMY service binding
-// (wrangler.jlynne.jsonc); elsewhere from ACADEMY_FEED_URL, defaulting to the
+// (wrangler.jsonc); elsewhere from ACADEMY_FEED_URL, defaulting to the
 // public address. The feed is cached for five minutes there, and these pages
 // render on every request, so a change in either system shows up on its own.
 

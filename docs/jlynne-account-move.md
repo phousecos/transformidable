@@ -4,6 +4,12 @@ One Payload instance for Transformidable and the J. Lynne library. It runs as
 the existing **`jlynne-cms`** Worker in the **J. Lynne** Cloudflare account,
 with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 
+> **Since renamed.** The "J. Lynne account" is the one now called
+> **Transformidable**, and the `jlynne-cms` Worker was renamed to
+> **`transformidable`**, with its config in `wrangler.jsonc` (formerly
+> `wrangler.jlynne.jsonc`). See "Rename the Worker" at the end. The steps below
+> keep the old names as they were when they were done.
+
 **Nothing is deleted along the way.**
 - The current Transformidable Worker keeps running, untouched, until it's
   switched off on purpose later.
@@ -25,8 +31,8 @@ step 9 (switching bookings to Proton), and the "Later" items.
 
 | | Before | After |
 | --- | --- | --- |
-| Code | phousecos/transformidable, phousecos/jlynne-cms | phousecos/transformidable only (wrangler.jlynne.jsonc) |
-| Worker | `transformidable-cms` (Transformidable account), `jlynne-cms` (J. Lynne account) | `jlynne-cms` (J. Lynne account), running this repo |
+| Code | phousecos/transformidable, phousecos/jlynne-cms | phousecos/transformidable only (wrangler.jsonc). phousecos/jlynne-cms is archived |
+| Worker | `transformidable-cms` (Transformidable account), `jlynne-cms` (J. Lynne account) | `transformidable` (formerly `jlynne-cms`), running this repo |
 | Database | **Supabase Postgres** (Transformidable); D1 `jlynne-cms` (J. Lynne) | **Supabase Postgres**, the same database, reached through a Hyperdrive in the J. Lynne account |
 | Files | R2 `transformidable-media` (Transformidable account); R2 `jlynne-cms` | R2 `transformidable-media` in the J. Lynne account. J. Lynne files go under `asset-files/` |
 | Admin | cms.transformidablethinking.com, jlynne.io/admin | transformidable.net/admin. Other paths there redirect to the betransformidable.com home page. cms.transformidablethinking.com and jlynne.io are parked |
@@ -257,22 +263,21 @@ as a fallback.
 
 - **Email for the site** goes through Resend, because Proton's SMTP server
   refuses connections from Cloudflare (see docs/cloudflare-migration.md).
-  - [ ] resend.com → add the domain `betransformidable.com` and add the DNS
+  - [x] resend.com → add the domain `betransformidable.com` and add the DNS
         records Resend lists (DKIM, plus SPF and MX on its `send.` subdomain)
         in the betransformidable.com zone. They don't touch Proton's records.
         Wait for Resend to show the domain as Verified.
-  - [ ] Resend → API Keys → create one with **Sending access**, limited to
+  - [x] Resend → API Keys → create one with **Sending access**, limited to
         betransformidable.com.
-  - [ ] `jlynne-cms` → Settings → Variables and Secrets: add `RESEND_API_KEY`
+  - [x] `jlynne-cms` → Settings → Variables and Secrets: add `RESEND_API_KEY`
         as a **Secret**, and set `EMAIL_FROM=hello@betransformidable.com`. The
         `SMTP_*` settings can stay; Resend is used when its key is set.
-  - [ ] Submit /advisory/conversation and check the intake email arrives. A
+  - [x] Submit /advisory/conversation and check the intake email arrives. A
         failure shows in the Worker's logs as `Resend 4xx: …` with the reason.
-  Until then, digests, contact, Academy and advisory emails aren't sent.
 - **Leftovers:** the `jlynne-cms` D1 database and R2 bucket were deleted on
   10 Dec 2026, after the build without the import deployed; their contents live
-  on in Supabase and in `transformidable-media` under `asset-files/`. Still to
-  do: archive the phousecos/jlynne-cms repo. Keep `transformidable-media` and
+  on in Supabase and in `transformidable-media` under `asset-files/`. The
+  phousecos/jlynne-cms repo is archived. Keep `transformidable-media` and
   the `supabase` Hyperdrive in this account: the live Worker uses them. The old
   Transformidable account's Hyperdrive is already gone; its own
   `transformidable-media` bucket, if that account still exists, is the old copy.
@@ -295,3 +300,33 @@ them. The app no longer sends them anywhere; detaching them is a dashboard step.
 
 transformidable.net keeps its MX, SPF, DKIM and DMARC records for sending
 email; the Worker's custom domain only answers web traffic.
+
+## Rename the Worker (`jlynne-cms` → `transformidable`)
+
+The name `jlynne-cms` no longer fit, so the Worker is renamed in place. A rename
+keeps the Worker's ID, so its domains, secrets and variables, cron, R2 and
+Hyperdrive bindings and Git connection stay as they are. Nothing else calls it
+by name: `briefings` and `academy` (repo phousecos/webinar) have no binding to
+it; the binding goes the other way, from this Worker to them.
+
+In the repo (merged with this change): `wrangler.jlynne.jsonc` became
+`wrangler.jsonc` with `"name": "transformidable"` and the
+`WORKER_SELF_REFERENCE` binding pointing at `transformidable`. The old
+`wrangler.jsonc` for the deleted `transformidable-cms` Worker is gone, and so
+is the `deploy:cf:jlynne` script (`npm run deploy:cf` deploys it).
+
+Do these together, at a quiet time. Until the new build deploys, the running
+version's self-binding still names `jlynne-cms`, so page refreshes after
+content edits may lag for those few minutes; the site keeps serving.
+
+- [ ] Transformidable account → Workers & Pages → `jlynne-cms` → Settings →
+      **Build**: set the build command to `npx opennextjs-cloudflare build`
+      and the deploy command to `npx opennextjs-cloudflare deploy -- --keep-vars`.
+- [ ] Same Worker → Settings → General → rename it to `transformidable`.
+- [ ] Right away, merge the PR with the rename. The build should deploy to
+      `transformidable`. If it fails on a name mismatch, check the rename
+      saved and retry the build. If Workers Builds opens its own PR to change
+      the name back to `jlynne-cms`, close it.
+- [ ] Check transformidable.net/admin and betransformidable.com load, and the
+      Worker's Settings → Domains & Routes still lists all five domains.
+- [ ] Next day after 13:00 UTC: the digest cron ran (the Worker's logs).

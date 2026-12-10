@@ -8,7 +8,7 @@
 // the briefings site.
 //
 // On Cloudflare the feed is read through the BRIEFINGS service binding
-// (wrangler.jlynne.jsonc): a Worker can't reliably fetch another Worker on the
+// (wrangler.jsonc): a Worker can't reliably fetch another Worker on the
 // same zone by URL. Elsewhere (next dev, builds) it's fetched from
 // BRIEFINGS_FEED_URL, defaulting to the public address.
 
