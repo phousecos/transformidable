@@ -255,12 +255,20 @@ as a fallback.
 
 ## Later (separate steps, nothing deleted)
 
-- **Email for the site** sends from betransformidable.com. Set `SMTP_HOST`,
-  `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`
-  (`hello@betransformidable.com`) and `CONTACT_NOTIFY_EMAIL` on `jlynne-cms`.
-  The SMTP account has to be allowed to send as that address, and
-  betransformidable.com needs SPF, DKIM and DMARC records for that provider.
-  Until then, digests, contact and Academy notifications aren't sent.
+- **Email for the site** goes through Resend, because Proton's SMTP server
+  refuses connections from Cloudflare (see docs/cloudflare-migration.md).
+  - [ ] resend.com → add the domain `betransformidable.com` and add the DNS
+        records Resend lists (DKIM, plus SPF and MX on its `send.` subdomain)
+        in the betransformidable.com zone. They don't touch Proton's records.
+        Wait for Resend to show the domain as Verified.
+  - [ ] Resend → API Keys → create one with **Sending access**, limited to
+        betransformidable.com.
+  - [ ] `jlynne-cms` → Settings → Variables and Secrets: add `RESEND_API_KEY`
+        as a **Secret**, and set `EMAIL_FROM=hello@betransformidable.com`. The
+        `SMTP_*` settings can stay; Resend is used when its key is set.
+  - [ ] Submit /advisory/conversation and check the intake email arrives. A
+        failure shows in the Worker's logs as `Resend 4xx: …` with the reason.
+  Until then, digests, contact, Academy and advisory emails aren't sent.
 - **Leftovers:** the `jlynne-cms` D1 database and R2 bucket were deleted on
   10 Dec 2026, after the build without the import deployed; their contents live
   on in Supabase and in `transformidable-media` under `asset-files/`. Still to

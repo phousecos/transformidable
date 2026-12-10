@@ -73,13 +73,17 @@ schedule → route pair to `CRON_ROUTES` in `worker.ts`. Run one locally with
 The route's `maxDuration` export is Vercel-only; Workers ignore it and apply
 their own limits to scheduled runs.
 
-### Email (Proton SMTP)
+### Email (Resend, not Proton SMTP)
 
-Nodemailer works unchanged on Workers. Tested against a local SMTP server
-through the Worker: the digest (fired by the cron trigger) and the contact form
-both delivered over plain SMTP, STARTTLS (the 587 setup Proton uses) and
-implicit TLS (465). The server certificate is verified: a self-signed one was
-rejected. Cloudflare blocks outbound port 25 only.
+On Workers the site sends through Resend's HTTPS API (`src/lib/resendEmail.ts`,
+switched on by `RESEND_API_KEY`). Proton SMTP doesn't work from Cloudflare: in
+production (10 Dec 2026) port 587 connected and was closed straight away
+("Connection closed unexpectedly") and port 465 wouldn't connect ("proxy
+request failed, cannot connect to the specified address"), with correct
+credentials. Nodemailer itself works on Workers (it was tested against a local
+SMTP server), so the refusal is Proton's.
+
+The SMTP notes below still apply when the app runs outside Cloudflare.
 
 Nodemailer resolves the SMTP host with `node:dns`, which on Workers goes over
 DNS-over-HTTPS to Cloudflare, so `SMTP_HOST` must be a public DNS name (as
