@@ -117,7 +117,7 @@ const workersLogger = {
   silent: () => {},
 } as any // Payload doesn't export its logger type
 
-// The admin's own address (https://cms.transformidablethinking.com). serverURL
+// The admin's own address (https://transformidable.net). serverURL
 // feeds the CSRF allowlist below (Payload appends it during config
 // sanitization), so pointing it at the wrong host silently locks the admin out
 // of its own API.
@@ -142,11 +142,9 @@ const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || ''
 //
 // This list must track the domains attached to the Worker, NOT the domain we
 // currently consider canonical.
-// The legacy transformidable.media domains are still attached and still
-// serving production, so the admin is reachable at them; when the rename to
-// transformidablethinking.com edited the single hardcoded entry here, it
-// silently locked out anyone still using a .media URL. Retiring a domain on
-// the host is what should remove it from this list.
+// A rename once edited the single hardcoded entry here and silently locked
+// out anyone still using the old domain. Retiring a domain on the host is
+// what should remove it from this list.
 //
 // Any extra host the admin is opened at (the workers.dev URL, a preview URL)
 // must be added through PAYLOAD_CSRF_ORIGINS.
@@ -154,23 +152,23 @@ const csrfOrigins = Array.from(
   new Set(
     [
       serverURL,
-      // Every production domain attached to this project. These are all
-      // this app served from its own hosts, so allowing them is what the CSRF
-      // list is for — it is unrelated to keeping third-party origins out.
-      'https://cms.transformidablethinking.com',
-      'https://transformidablethinking.com',
-      'https://www.transformidablethinking.com',
-      'https://cms.transformidable.media',
-      'https://transformidable.media',
-      'https://www.transformidable.media',
-      // The jlynne-cms Worker in the J. Lynne Cloudflare account: the admin
-      // (transformidable.net), the public site (betransformidable.com), and
-      // the old library address it still answers on.
+      // Every domain attached to the jlynne-cms Worker (wrangler.jlynne.jsonc).
+      // These are all this app served from its own hosts, so allowing them is
+      // what the CSRF list is for — it is unrelated to keeping third-party
+      // origins out.
+      // The admin and API.
       'https://transformidable.net',
       'https://www.transformidable.net',
-      'https://jlynne.io',
+      // The public site.
       'https://betransformidable.com',
       'https://www.betransformidable.com',
+      // Former public address: pages redirect, /api still answers.
+      'https://transformidable.media',
+      'https://www.transformidable.media',
+      // Parked, but still attached to the Worker until it is detached in the
+      // dashboard (docs/jlynne-account-move.md, "Parked domains"). Remove
+      // this entry then.
+      'https://jlynne.io',
       // Escape hatch: comma-separated extra origins. Lets a domain change be
       // fixed with an env var instead of a code change and a redeploy.
       ...(process.env.PAYLOAD_CSRF_ORIGINS?.split(',').map((origin) => origin.trim()) ?? []),

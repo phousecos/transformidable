@@ -17,7 +17,7 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 Steps 1–4 and 10 are done: `jlynne-cms` runs this repo, serves
 transformidable.net/admin, betransformidable.com and transformidable.media, and
 the old `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-steps 7–9, detaching jlynne.io, trimming the CSRF list, and the "Later" items.
+steps 7–9, detaching jlynne.io (then dropping it from the CSRF list), and the "Later" items.
 
 ## Where everything lives
 
@@ -268,8 +268,10 @@ them. The app no longer sends them anywhere; detaching them is a dashboard step.
       records if the domain receives email.
 - [x] **cms.transformidablethinking.com:** went offline when the
       `transformidable-cms` Worker was deleted (step 10).
-- [ ] Once both are detached, remove them from the CSRF list in
-      `src/payload.config.ts`.
+- [ ] Remove `https://jlynne.io` from the CSRF list in
+      `src/payload.config.ts` once it's detached. The
+      cms.transformidablethinking.com, transformidablethinking.com and
+      cms.transformidable.media entries are already gone.
 
 transformidable.net keeps its MX, SPF, DKIM and DMARC records for sending
 email; the Worker's custom domain only answers web traffic.
