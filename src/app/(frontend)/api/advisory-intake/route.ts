@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await getPayload({ config })
     await payload.sendEmail({
-      to: process.env.ADVISORY_NOTIFY_EMAIL || 'hello@betransformidable.com',
+      to: process.env.ADVISORY_NOTIFY_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || process.env.EMAIL_FROM || 'hello@betransformidable.com',
       replyTo: email,
       subject: `Advisory intake: ${name}${organization ? ` (${organization})` : ''}`,
       text: lines.join('\n'),
