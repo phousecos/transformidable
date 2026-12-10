@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     tags.length ? `\nCampaign tags\n${tags.join('\n')}` : '',
     '',
     'Sent when they opened the scheduler. If no booking follows, they did not finish booking.',
-  ].filter((l) => l !== undefined && l !== false)
+  ].filter((l): l is string => typeof l === 'string')
 
   try {
     const payload = await getPayload({ config })
