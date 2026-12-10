@@ -173,6 +173,9 @@ import in step 7 copies everything it ever held.
 
 ## 7. Copy the J. Lynne library
 
+Done. The import route and its `jlynne-cms` D1 and R2 bindings have since been
+removed from the code, so the steps below can't be rerun.
+
 Signed in at transformidable.net/admin as an admin:
 
 - [x] Open **transformidable.net/api/admin/import-jlynne**. This is a dry run:
@@ -258,9 +261,13 @@ as a fallback.
   The SMTP account has to be allowed to send as that address, and
   betransformidable.com needs SPF, DKIM and DMARC records for that provider.
   Until then, digests, contact and Academy notifications aren't sent.
-- **Leftovers:** the `jlynne-cms` D1 and R2, the phousecos/jlynne-cms repo, and
-  the Transformidable account's bucket and Hyperdrive stay as they are until you
-  decide to retire them.
+- **Leftovers:** once the build without the import has deployed, the
+  `jlynne-cms` D1 database and R2 bucket are no longer bound and can be deleted
+  (empty the bucket first; R2 won't delete a bucket with objects in it). The
+  phousecos/jlynne-cms repo can be archived. Keep `transformidable-media` and
+  the `supabase` Hyperdrive in this account: the live Worker uses them. The old
+  Transformidable account's Hyperdrive is already gone; its own
+  `transformidable-media` bucket, if that account still exists, is the old copy.
 
 ## Parked domains
 
