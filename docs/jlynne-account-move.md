@@ -222,7 +222,7 @@ it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
 
 - [ ] Book a test conversation from /advisory/conversation: the intake email
       arrives (with any `?cohort=` tag), and the booking shows in Proton.
-- [ ] transformidable.net/admin → **Messaging Settings → Booking URL**: set to
+- [x] transformidable.net/admin → **Messaging Settings → Booking URL**: set to
       `https://betransformidable.com/meet`. KADE adds cohort and UTM tags to
       it; /meet drops them and sends the clean Proton link, so the booking
       page opens either way.
