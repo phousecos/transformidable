@@ -165,10 +165,6 @@ const csrfOrigins = Array.from(
       // Former public address: pages redirect, /api still answers.
       'https://transformidable.media',
       'https://www.transformidable.media',
-      // Parked, but still attached to the Worker until it is detached in the
-      // dashboard (docs/jlynne-account-move.md, "Parked domains"). Remove
-      // this entry then.
-      'https://jlynne.io',
       // Escape hatch: comma-separated extra origins. Lets a domain change be
       // fixed with an env var instead of a code change and a redeploy.
       ...(process.env.PAYLOAD_CSRF_ORIGINS?.split(',').map((origin) => origin.trim()) ?? []),

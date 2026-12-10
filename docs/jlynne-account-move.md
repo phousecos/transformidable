@@ -17,7 +17,7 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 Steps 1–4 and 10 are done: `jlynne-cms` runs this repo, serves
 transformidable.net/admin, betransformidable.com and transformidable.media, and
 the old `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-steps 7–9, detaching jlynne.io (then dropping it from the CSRF list), and the "Later" items.
+steps 7–9, checking KADE's base URL, and the "Later" items.
 
 ## Where everything lives
 
@@ -263,15 +263,14 @@ them. The app no longer sends them anywhere; detaching them is a dashboard step.
 
 - [ ] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
       working on jlynne.io once that domain is detached.
-- [ ] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
+- [x] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
       Settings → Domains & Routes → remove `jlynne.io`. Leave its MX and TXT
       records if the domain receives email.
 - [x] **cms.transformidablethinking.com:** went offline when the
       `transformidable-cms` Worker was deleted (step 10).
-- [ ] Remove `https://jlynne.io` from the CSRF list in
-      `src/payload.config.ts` once it's detached. The
-      cms.transformidablethinking.com, transformidablethinking.com and
-      cms.transformidable.media entries are already gone.
+- [x] Remove the parked domains from the CSRF list in
+      `src/payload.config.ts` (jlynne.io, cms.transformidablethinking.com,
+      transformidablethinking.com, cms.transformidable.media).
 
 transformidable.net keeps its MX, SPF, DKIM and DMARC records for sending
 email; the Worker's custom domain only answers web traffic.
