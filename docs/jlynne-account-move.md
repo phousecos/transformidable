@@ -215,8 +215,8 @@ the admin, and they see only published Transformidable content, like a visitor.
 
 Cal.com is no longer used. /advisory/conversation emails the intake, then
 links to betransformidable.com/meet (`BOOKING_URL` in
-`src/app/(frontend)/components/site.ts`), a Cloudflare redirect rule to the
-Transformidable Proton Calendar booking page. Proton has no webhook, so the
+`src/app/(frontend)/components/site.ts`), which forwards to the
+Transformidable Proton Calendar booking page (`src/app/(frontend)/meet/route.ts`). Proton has no webhook, so the
 Cal.com webhook route is gone and **Advisory Bookings** gets no new entries;
 it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
 
@@ -224,8 +224,8 @@ it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
       arrives (with any `?cohort=` tag), and the booking shows in Proton.
 - [ ] transformidable.net/admin → **Messaging Settings → Booking URL**: set to
       `https://betransformidable.com/meet`. KADE adds cohort and UTM tags to
-      it, so the /meet redirect rule should have **Preserve query string** off;
-      check a test KADE email's booking link opens Proton.
+      it; /meet drops them and sends the clean Proton link, so the booking
+      page opens either way.
 
 ## 10. Retire the Transformidable account's Worker
 
