@@ -221,9 +221,9 @@ it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
 
 - [ ] Book a test conversation from /advisory/conversation: the intake email
       arrives (with any `?cohort=` tag), and the booking shows in Proton.
-- [ ] transformidable.net/admin → **Messaging Settings → Booking URL**: set it
-      to KADE's Proton booking page. Send a test KADE email and check its
-      booking link opens Proton, since KADE adds cohort and UTM tags to it.
+- [x] transformidable.net/admin → **Messaging Settings → Booking URL**: set to
+      the same Transformidable Proton booking page. KADE adds cohort and UTM
+      tags to it, so check a test KADE email's booking link opens Proton.
 
 ## 10. Retire the Transformidable account's Worker
 
