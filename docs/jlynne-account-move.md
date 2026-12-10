@@ -14,11 +14,12 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 
 ## Status (10 Dec 2026)
 
-Steps 1–4, 7 and 10 are done: `jlynne-cms` runs this repo, serves
+Steps 1–4, 7, 8 and 10 are done: `jlynne-cms` runs this repo, serves
 transformidable.net/admin, betransformidable.com and transformidable.media, the
-J. Lynne library is imported (its 61 files are in Asset Files), and the old
+J. Lynne library is imported (its 61 files are in Asset Files), KADE reads it
+from transformidable.net with its own API client, and the old
 `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-steps 8–9, checking KADE's base URL, and the "Later" items.
+step 9, and the "Later" items.
 
 ## Where everything lives
 
@@ -201,7 +202,7 @@ KADE's old key belonged to jlynne.io and doesn't carry over.
 - [x] transformidable.net/admin → Advisory → **API Clients** → Create
       `KADE Analytics` → tick **Enable API Key** → Save → copy the key into
       KADE.
-- [ ] Update KADE's settings:
+- [x] Update KADE's settings:
   - Base URL: `https://transformidable.net` (not jlynne.io, which is parked)
   - Header: `Authorization: api-clients API-Key <key>` (was `users API-Key`)
   - Files: `/api/asset-files/…` (was `/api/media/…`)
@@ -262,7 +263,7 @@ as a fallback.
 cms.transformidablethinking.com and jlynne.io are parked: nothing is served at
 them. The app no longer sends them anywhere; detaching them is a dashboard step.
 
-- [ ] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
+- [x] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
       working on jlynne.io once that domain is detached.
 - [x] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
       Settings → Domains & Routes → remove `jlynne.io`. Leave its MX and TXT
