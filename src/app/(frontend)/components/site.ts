@@ -1,5 +1,6 @@
 // Site-wide constants safe to import from server and client components.
 
-// The Cal.com event the advisory conversation page books into.
-export const CAL_ORIGIN = "https://cal.com";
-export const CAL_LINK = "transformidable/meeting";
+// The Proton Calendar booking page the advisory conversation page sends
+// visitors to (components/advisory/ConversationBooking.tsx). KADE's emails use
+// a separate booking page, set in the admin under Messaging Settings.
+export const BOOKING_URL = "https://calendar.proton.me/bookings#fR0ANJbvK-3X4GZvqPRnBogsgL7-IPcincykKlH45tc=";

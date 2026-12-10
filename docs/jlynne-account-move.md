@@ -19,7 +19,7 @@ transformidable.net/admin, betransformidable.com and transformidable.media, the
 J. Lynne library is imported (its 61 files are in Asset Files), KADE reads it
 from transformidable.net with its own API client, and the old
 `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-step 9, and the "Later" items.
+step 9 (switching bookings to Proton), and the "Later" items.
 
 ## Where everything lives
 
@@ -136,7 +136,6 @@ J. Lynne account → Workers & Pages → `jlynne-cms` → Settings → **Build**
   fails.
 - `CRON_SECRET`: a new value from `openssl rand -hex 32`.
 - `SYNDICATE_…`: optional. If they're left out, syndication is skipped and logged.
-- Add `CAL_WEBHOOK_SECRET` (step 9).
 
 **New secrets are fine.**
 - With a new `PAYLOAD_SECRET`, everyone signs in again with the same
@@ -212,16 +211,19 @@ API clients can read Assets, Asset Files and the messaging copy (Message
 Templates, Message Snippets, Senders, Messaging Settings) and nothing else. They can't open
 the admin, and they see only published Transformidable content, like a visitor.
 
-## 9. Advisory bookings (Cal.com)
+## 9. Advisory bookings (Proton, replaces Cal.com)
 
-- [ ] Cal.com → Settings → Developer → Webhooks → New:
-  - Subscriber URL: `https://transformidable.net/api/advisory-booking`
-  - Triggers: Booking Created, Booking Rescheduled, Booking Cancelled
-  - Secret: a long random value. Put the same value in the Worker's
-    `CAL_WEBHOOK_SECRET` secret.
-- [ ] Book a test conversation from /advisory/conversation and check that it
-      appears under **Advisory Bookings**, with the intake answers and any
-      `?cohort=` tag.
+Cal.com is no longer used. /advisory/conversation emails the intake, then
+links to a Proton Calendar booking page (`BOOKING_URL` in
+`src/app/(frontend)/components/site.ts`). Proton has no webhook, so the
+Cal.com webhook route is gone and **Advisory Bookings** gets no new entries;
+it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
+
+- [ ] Book a test conversation from /advisory/conversation: the intake email
+      arrives (with any `?cohort=` tag), and the booking shows in Proton.
+- [ ] transformidable.net/admin → **Messaging Settings → Booking URL**: set it
+      to KADE's Proton booking page. Send a test KADE email and check its
+      booking link opens Proton, since KADE adds cohort and UTM tags to it.
 
 ## 10. Retire the Transformidable account's Worker
 

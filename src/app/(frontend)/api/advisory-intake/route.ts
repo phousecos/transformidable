@@ -4,10 +4,9 @@ import config from '@payload-config'
 import { EMAIL_RE, MAX_EMAIL_LEN, TOO_FAST_MESSAGE, checkSpam, createRateLimiter, getClientIp } from '../../../../lib/apiRequestGuards.ts'
 
 // The advisory conversation intake (components/advisory/ConversationBooking.tsx).
-// Sent when the visitor clicks "Choose a time", before the Cal.com scheduler
-// opens, so the full intake reaches the inbox even if they never book. The
-// booking itself carries a shortened copy: Cal.com caps its notes at 1,000
-// characters.
+// Sent when the visitor submits the form, before they go to the Proton booking
+// page. Proton keeps no intake and reports no bookings back, so this email is
+// the only record of the answers and the campaign tags.
 
 const MAX_SHORT_LEN = 100
 const MAX_PROBLEM_LEN = 2000
@@ -88,7 +87,7 @@ export async function POST(req: NextRequest) {
     problem,
     tags.length ? `\nCampaign tags\n${tags.join('\n')}` : '',
     '',
-    'Sent when they opened the scheduler. If no booking follows, they did not finish booking.',
+    'Sent before they went to the booking page. If no booking follows in Proton, they did not finish booking.',
   ].filter((l): l is string => typeof l === 'string')
 
   try {

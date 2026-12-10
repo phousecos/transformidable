@@ -73,8 +73,8 @@ screen reader. See "Verify before calling it done" below.
 2. **Alt text in the CMS (1.1.1).** Images in the Media collection, briefing covers and
    magazine hero/column images need meaningful alt text wherever the image carries
    meaning. Covers that include words need those words in the alt text.
-3. **Cal.com scheduler.** It is a third-party embed; test it with a keyboard and a screen
-   reader. The "open in a new tab" link is the fallback.
+3. **Proton booking page.** The advisory page links to it in a new tab; test that page
+   with a keyboard and a screen reader, since it is Proton's, not ours.
 4. **Outcome chart colors.** Steps within a bar are told apart by color, with a text
    legend and a "View as table" alternative. Check that adjacent steps meet 3:1 against
    each other, or add separators between segments.
