@@ -12,11 +12,18 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 - Cloudflare keeps every deployed version of a Worker, so the old J. Lynne
   version can be restored from the Worker's **Deployments** tab.
 
+## Status (10 Dec 2026)
+
+Steps 1–4 and 10 are done: `jlynne-cms` runs this repo, serves
+transformidable.net/admin, betransformidable.com and transformidable.media, and
+the old `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
+steps 7–9, checking KADE's base URL, and the "Later" items.
+
 ## Where everything lives
 
 | | Before | After |
 | --- | --- | --- |
-| Code | transformidable-cms, jlynne-cms | transformidable-cms only (wrangler.jlynne.jsonc) |
+| Code | phousecos/transformidable, phousecos/jlynne-cms | phousecos/transformidable only (wrangler.jlynne.jsonc) |
 | Worker | `transformidable-cms` (Transformidable account), `jlynne-cms` (J. Lynne account) | `jlynne-cms` (J. Lynne account), running this repo |
 | Database | **Supabase Postgres** (Transformidable); D1 `jlynne-cms` (J. Lynne) | **Supabase Postgres**, the same database, reached through a Hyperdrive in the J. Lynne account |
 | Files | R2 `transformidable-media` (Transformidable account); R2 `jlynne-cms` | R2 `transformidable-media` in the J. Lynne account. J. Lynne files go under `asset-files/` |
@@ -45,8 +52,10 @@ match the code being built. Both accounts will build against that one
 database, so code that doesn't know about the new tables must never be built
 against it again.
 
-- [ ] Merge the Advisory PR into `main` first, then this PR.
-- [ ] In the **Transformidable** account, open Workers & Pages →
+Done. Moot since the old Worker was deleted in step 10.
+
+- [x] Merge the Advisory PR into `main` first, then this PR.
+- [x] In the **Transformidable** account, open Workers & Pages →
       `transformidable-cms` → Settings → Build. Turn off builds for branches
       other than `main` (non-production builds), or remove `POSTGRES_URL` from
       them.
@@ -81,13 +90,13 @@ You don't need to copy `jlynne-cms` by hand. The import in step 7 copies its
 - [x] **transformidable.net** is active in the J. Lynne account and attached to
       the `jlynne-cms` Worker, next to jlynne.io. The config lists both, so
       deploys keep them attached. Both are admin-only.
-- [ ] **betransformidable.com** (and `www.`) is the public website. The config
+- [x] **betransformidable.com** (and `www.`) is the public website. The config
       attaches both on the next deploy. If the domain already has a website
       record (an A or CNAME record for `betransformidable.com` or `www`), the
       deploy stops with "already has externally managed DNS records". Delete
       those two records in DNS and rerun the build. Leave the email (MX/TXT)
       records alone.
-- [ ] Change the build variable `NEXT_PUBLIC_SITE_URL` to
+- [x] Change the build variable `NEXT_PUBLIC_SITE_URL` to
       `https://betransformidable.com`. It sets canonical links, the sitemap and
       email links, and is read at build time.
 
@@ -100,8 +109,8 @@ From this step on, jlynne.io runs this code. Do steps 4–8 in one sitting:
 
 J. Lynne account → Workers & Pages → `jlynne-cms` → Settings → **Build**:
 
-- [ ] Change the connected repository from `phousecos/jlynne-cms` to
-      `phousecos/transformidable-cms`, branch `main`. Otherwise a push to
+- [x] Change the connected repository from `phousecos/jlynne-cms` to
+      `phousecos/transformidable`, branch `main`. Otherwise a push to
       jlynne-cms would put the old code back.
 - Build command: `npx opennextjs-cloudflare build --config wrangler.jlynne.jsonc`
 - Deploy command: `npx opennextjs-cloudflare deploy --config wrangler.jlynne.jsonc -- --keep-vars`
@@ -149,7 +158,7 @@ still work.
 
 ## 5. First check
 
-- [ ] Open **transformidable.net/admin** and sign in with your existing
+- [x] Open **transformidable.net/admin** and sign in with your existing
       Transformidable account. It's the same database, so the same login.
 - [ ] Check that Case Files, Publications and Media all open, and that an image
       loads.
@@ -222,13 +231,13 @@ the admin, and they see only published Transformidable content, like a visitor.
   and deleting the old Worker takes it offline.
 
 Steps:
-1. [ ] In the **transformidable.media** zone (J. Lynne account), delete the
+1. [x] In the **transformidable.media** zone (J. Lynne account), delete the
        website records (A, AAAA, CNAME) for the root domain and `www`. Leave MX
        and TXT. The deploy creates its own records, and stops if it finds
        existing ones ("already has externally managed DNS records").
-2. [ ] Merge the PR with these changes, and check the build attached
+2. [x] Merge the PR with these changes, and check the build attached
        transformidable.media.
-3. [ ] Delete the Transformidable account's `transformidable-cms` Worker. Do it
+3. [x] Delete the Transformidable account's `transformidable-cms` Worker. Do it
        soon after step 2, because until then both Workers send the digest.
 
 Deleting that Worker doesn't touch the database (Supabase) or its R2 bucket.
@@ -254,15 +263,14 @@ them. The app no longer sends them anywhere; detaching them is a dashboard step.
 
 - [ ] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
       working on jlynne.io once that domain is detached.
-- [ ] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
+- [x] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
       Settings → Domains & Routes → remove `jlynne.io`. Leave its MX and TXT
       records if the domain receives email.
-- [ ] **cms.transformidablethinking.com:** served by the Transformidable
-      account's `transformidable-cms` Worker, so it goes offline when that Worker
-      is deleted (step 10). To park it sooner, remove it under that Worker's
-      Settings → Domains & Routes.
-- [ ] Once both are detached, remove them from the CSRF list in
-      `src/payload.config.ts`.
+- [x] **cms.transformidablethinking.com:** went offline when the
+      `transformidable-cms` Worker was deleted (step 10).
+- [x] Remove the parked domains from the CSRF list in
+      `src/payload.config.ts` (jlynne.io, cms.transformidablethinking.com,
+      transformidablethinking.com, cms.transformidable.media).
 
 transformidable.net keeps its MX, SPF, DKIM and DMARC records for sending
 email; the Worker's custom domain only answers web traffic.
