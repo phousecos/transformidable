@@ -33,7 +33,7 @@ export const MessagingSettings: GlobalConfig = {
       name: 'bookingUrl',
       type: 'text',
       required: true,
-      defaultValue: 'https://calendar.proton.me/bookings#fR0ANJbvK-3X4GZvqPRnBogsgL7-IPcincykKlH45tc=',
+      defaultValue: 'https://betransformidable.com/meet',
       validate: (value: unknown) => (value ? validateHttpUrl(value) : 'This field is required.'),
       admin: { description: 'KADE adds the cohort and UTM tags to it.' },
     },
