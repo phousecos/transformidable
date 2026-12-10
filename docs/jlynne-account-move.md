@@ -14,10 +14,11 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 
 ## Status (10 Dec 2026)
 
-Steps 1–4 and 10 are done: `jlynne-cms` runs this repo, serves
-transformidable.net/admin, betransformidable.com and transformidable.media, and
-the old `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-steps 7–9, checking KADE's base URL, and the "Later" items.
+Steps 1–4, 7 and 10 are done: `jlynne-cms` runs this repo, serves
+transformidable.net/admin, betransformidable.com and transformidable.media, the
+J. Lynne library is imported (its 61 files are in Asset Files), and the old
+`transformidable-cms` Worker is deleted. Still open: the rest of step 5,
+steps 8–9, checking KADE's base URL, and the "Later" items.
 
 ## Where everything lives
 
@@ -174,12 +175,12 @@ import in step 7 copies everything it ever held.
 
 Signed in at transformidable.net/admin as an admin:
 
-- [ ] Open **transformidable.net/api/admin/import-jlynne**. This is a dry run:
+- [x] Open **transformidable.net/api/admin/import-jlynne**. This is a dry run:
       it lists every file, asset and person it would copy, and changes nothing.
       It also lists the J. Lynne items in Transformidable's **Documents**
       collection (`jlynneDocuments`) for you to review later. Those aren't
       changed.
-- [ ] To copy, open the browser console on that page and run:
+- [x] To copy, open the browser console on that page and run:
 
   ```js
   await (await fetch('/api/admin/import-jlynne', { method: 'POST' })).json()
