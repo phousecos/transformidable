@@ -8,6 +8,7 @@ import { r2Storage } from '@payloadcms/storage-r2'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import pg from 'pg'
 import { isWorkers } from './lib/runtime.ts'
+import { resendEmailAdapter } from './lib/resendEmail.ts'
 
 import { Users } from './collections/Users.ts'
 import { Media } from './collections/Media.ts'
@@ -218,22 +219,28 @@ export default buildConfig({
 
   editor: lexicalEditor(),
 
-  // Case-follow digest emails (see api/cron/case-digest) need an adapter to
-  // actually send through. Sends via Proton SMTP. Falls back to Payload's
-  // default no-op/console adapter when the SMTP env vars aren't set, so
-  // local dev without them doesn't break.
-  // Note: if SMTP_HOST points at a local Proton Mail Bridge instance, it
-  // must be reachable from wherever this app runs (e.g. a persistent
-  // server or a Bridge instance exposed to Vercel) — Bridge running on a
-  // developer's laptop won't be reachable from serverless functions.
-  email:
-    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
+  // Every email the site sends (case-follow digest, contact, Academy and
+  // advisory notices) goes through this adapter.
+  //
+  // On Cloudflare it is Resend, over HTTPS: Proton's SMTP server refuses
+  // connections from Workers (587 hangs up, 465 won't connect), so SMTP can't
+  // be used there. Set RESEND_API_KEY (a secret) and EMAIL_FROM, an address on
+  // a domain verified in Resend.
+  //
+  // SMTP stays for running the app elsewhere (local dev, a Node server). With
+  // neither set, Payload falls back to logging emails to the console.
+  email: process.env.RESEND_API_KEY
+    ? resendEmailAdapter({
+        apiKey: process.env.RESEND_API_KEY,
+        defaultFromAddress: process.env.EMAIL_FROM || 'hello@betransformidable.com',
+        defaultFromName: 'Transformidable',
+      })
+    : process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
       ? nodemailerAdapter({
           defaultFromAddress: process.env.EMAIL_FROM || 'hello@betransformidable.com',
           defaultFromName: 'Transformidable',
-          // Payload otherwise waits on an SMTP handshake every time it starts,
-          // which on Workers is every cold request. Bad credentials still
-          // surface when a message is actually sent.
+          // Payload otherwise waits on an SMTP handshake every time it starts.
+          // Bad credentials still surface when a message is actually sent.
           skipVerify: isWorkers,
           transportOptions: {
             host: process.env.SMTP_HOST,
