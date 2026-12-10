@@ -1,21 +1,20 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access/checkRole.ts'
 
-// Conversations booked from /advisory/conversation. Cal.com holds the booking;
-// its webhook (/api/advisory-booking) copies each one here with the intake
-// answers and the campaign tags (?cohort=, utm_*) it was booked under, so
-// conversations can be traced to the outreach that produced them.
+// Conversations booked from /advisory/conversation while it used Cal.com, whose
+// webhook copied each booking here. Bookings now go through a Proton Calendar
+// booking page, which has no webhook, so nothing adds to this list any more.
+// Kept for the history; the intake arrives by email (api/advisory-intake).
 export const AdvisoryBookings: CollectionConfig = {
   slug: 'advisory-bookings',
   labels: { singular: 'Advisory Booking', plural: 'Advisory Bookings' },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'organization', 'area', 'startTime', 'status', 'cohort'],
-    description: 'Copied from Cal.com when a conversation is booked, rescheduled, or cancelled.',
+    description: 'Bookings made through Cal.com, before the switch to Proton. No new entries are added.',
   },
   access: {
-    // Only the webhook route creates these (it verifies Cal.com's signature,
-    // and the Local API bypasses this check).
+    // Nothing creates these now; the Cal.com webhook route has been removed.
     create: () => false,
     read: isLoggedIn,
     update: isLoggedIn,

@@ -14,10 +14,12 @@ with its admin at **transformidable.net/admin** (jlynne.io/admin also works).
 
 ## Status (10 Dec 2026)
 
-Steps 1–4 and 10 are done: `jlynne-cms` runs this repo, serves
-transformidable.net/admin, betransformidable.com and transformidable.media, and
-the old `transformidable-cms` Worker is deleted. Still open: the rest of step 5,
-steps 7–9, checking KADE's base URL, and the "Later" items.
+Steps 1–4, 7, 8 and 10 are done: `jlynne-cms` runs this repo, serves
+transformidable.net/admin, betransformidable.com and transformidable.media, the
+J. Lynne library is imported (its 61 files are in Asset Files), KADE reads it
+from transformidable.net with its own API client, and the old
+`transformidable-cms` Worker is deleted. Still open: the rest of step 5,
+step 9 (switching bookings to Proton), and the "Later" items.
 
 ## Where everything lives
 
@@ -134,7 +136,6 @@ J. Lynne account → Workers & Pages → `jlynne-cms` → Settings → **Build**
   fails.
 - `CRON_SECRET`: a new value from `openssl rand -hex 32`.
 - `SYNDICATE_…`: optional. If they're left out, syndication is skipped and logged.
-- Add `CAL_WEBHOOK_SECRET` (step 9).
 
 **New secrets are fine.**
 - With a new `PAYLOAD_SECRET`, everyone signs in again with the same
@@ -174,12 +175,12 @@ import in step 7 copies everything it ever held.
 
 Signed in at transformidable.net/admin as an admin:
 
-- [ ] Open **transformidable.net/api/admin/import-jlynne**. This is a dry run:
+- [x] Open **transformidable.net/api/admin/import-jlynne**. This is a dry run:
       it lists every file, asset and person it would copy, and changes nothing.
       It also lists the J. Lynne items in Transformidable's **Documents**
       collection (`jlynneDocuments`) for you to review later. Those aren't
       changed.
-- [ ] To copy, open the browser console on that page and run:
+- [x] To copy, open the browser console on that page and run:
 
   ```js
   await (await fetch('/api/admin/import-jlynne', { method: 'POST' })).json()
@@ -197,10 +198,10 @@ Transformidable content. To copy them anyway, use
 
 KADE's old key belonged to jlynne.io and doesn't carry over.
 
-- [ ] transformidable.net/admin → Advisory → **API Clients** → Create
+- [x] transformidable.net/admin → Advisory → **API Clients** → Create
       `KADE Analytics` → tick **Enable API Key** → Save → copy the key into
       KADE.
-- [ ] Update KADE's settings:
+- [x] Update KADE's settings:
   - Base URL: `https://transformidable.net` (not jlynne.io, which is parked)
   - Header: `Authorization: api-clients API-Key <key>` (was `users API-Key`)
   - Files: `/api/asset-files/…` (was `/api/media/…`)
@@ -210,16 +211,21 @@ API clients can read Assets, Asset Files and the messaging copy (Message
 Templates, Message Snippets, Senders, Messaging Settings) and nothing else. They can't open
 the admin, and they see only published Transformidable content, like a visitor.
 
-## 9. Advisory bookings (Cal.com)
+## 9. Advisory bookings (Proton, replaces Cal.com)
 
-- [ ] Cal.com → Settings → Developer → Webhooks → New:
-  - Subscriber URL: `https://transformidable.net/api/advisory-booking`
-  - Triggers: Booking Created, Booking Rescheduled, Booking Cancelled
-  - Secret: a long random value. Put the same value in the Worker's
-    `CAL_WEBHOOK_SECRET` secret.
-- [ ] Book a test conversation from /advisory/conversation and check that it
-      appears under **Advisory Bookings**, with the intake answers and any
-      `?cohort=` tag.
+Cal.com is no longer used. /advisory/conversation emails the intake, then
+links to betransformidable.com/meet (`BOOKING_URL` in
+`src/app/(frontend)/components/site.ts`), which forwards to the
+Transformidable Proton Calendar booking page (`src/app/(frontend)/meet/route.ts`). Proton has no webhook, so the
+Cal.com webhook route is gone and **Advisory Bookings** gets no new entries;
+it keeps the earlier Cal.com bookings. No `CAL_WEBHOOK_SECRET` is needed.
+
+- [ ] Book a test conversation from /advisory/conversation: the intake email
+      arrives (with any `?cohort=` tag), and the booking shows in Proton.
+- [x] transformidable.net/admin → **Messaging Settings → Booking URL**: set to
+      `https://betransformidable.com/meet`. KADE adds cohort and UTM tags to
+      it; /meet drops them and sends the clean Proton link, so the booking
+      page opens either way.
 
 ## 10. Retire the Transformidable account's Worker
 
@@ -261,7 +267,7 @@ as a fallback.
 cms.transformidablethinking.com and jlynne.io are parked: nothing is served at
 them. The app no longer sends them anywhere; detaching them is a dashboard step.
 
-- [ ] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
+- [x] Check KADE's base URL is `https://transformidable.net` (step 8). It stops
       working on jlynne.io once that domain is detached.
 - [x] **jlynne.io:** J. Lynne account → Workers & Pages → `jlynne-cms` →
       Settings → Domains & Routes → remove `jlynne.io`. Leave its MX and TXT

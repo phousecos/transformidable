@@ -110,7 +110,7 @@
 .tr .av-cta-t { font-family: var(--serif); font-size: clamp(1.15rem, 2.2vw, 1.45rem); color: var(--ink); margin: 0; max-width: 34ch; }
 .tr .av-cta-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
 
-/* Booking: intake card, then the Cal.com scheduler. */
+/* Booking: intake card, then the link to the Proton booking page. */
 .tr .av-book { display: grid; gap: 28px 48px; grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 960px) { .tr .av-book { grid-template-columns: 1fr 1.25fr; } }
 .tr .av-card { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--wine); padding: clamp(22px, 4vw, 34px); }
@@ -121,7 +121,11 @@
 .tr .av-form-grid > div { display: flex; flex-direction: column; }
 .tr .av-form-grid .case-form-label:first-child { margin-top: 14px; }
 .tr .av-form .case-form-btn { margin-top: 18px; align-self: flex-start; }
-.tr .av-cal { min-height: 640px; background: var(--paper); border: 1px solid var(--rule); overflow: auto; }
+.tr .av-cal { background: var(--paper); border: 1px solid var(--rule); }
+.tr .av-cal-ready { padding: clamp(22px, 4vw, 34px); }
+.tr .av-cal-ready h2 { font-family: var(--serif); font-size: 1.3rem; color: var(--ink); margin: 0 0 6px; }
+.tr .av-cal-ready p { font-family: var(--serif); color: var(--ink-body); margin: 0 0 18px; line-height: 1.55; }
+.tr .av-book-btn { display: inline-block; text-decoration: none; }
 .tr .av-cal-wait { padding: 28px; font-family: var(--serif); color: var(--ink-mute); }
 .tr .av-fallback { margin: 28px 0 0; font-family: var(--serif); font-size: 1rem; color: var(--ink-body); }
 .tr .av-cal { scroll-margin-top: 110px; }
